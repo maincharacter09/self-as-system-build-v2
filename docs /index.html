@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fracture — v2</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  background: #171717;
+  color: #eeeeee;
+  font-family: monospace;
+  margin: 0;
+  padding: 30px;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+}
+
+h1, h2 { color: #E6A23C; }
+
+h1 { letter-spacing: 6px; }
+
+.subtitle { color: #999; }
+
+.panel {
+  border: 1px solid #444;
+  padding: 20px;
+  margin: 25px 0;
+}
+
+canvas {
+  width: 100%;
+  background: #171717;
+  border: 1px solid #444;
+  display: block;
+}
+
+button {
+  background: #E6A23C;
+  color: #171717;
+  border: none;
+  padding: 12px 18px;
+  font-family: monospace;
+  cursor: pointer;
+  margin: 10px 5px 10px 0;
+}
+
+button:hover { opacity: 0.8; }
+
+p { line-height: 1.7; color: #bbb; }
+
+ul { color: #bbb; line-height: 1.8; }
+
+.divider {
+  border-top: 1px solid #444;
+  margin: 35px 0;
+}
+
+@media(max-width: 750px) {
+  body { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>FRACTURE</h1>
+<p class="subtitle">V2 — A system of controlled division.</p>
+
+<div class="panel">
+<h2>V1 Inventory</h2>
+
+<p><strong>Keep:</strong> The octagonal seed and controlled geometric division are the strongest parts of v1. They give Fracture a recognizable structure that changes through user input.</p>
+
+<p><strong>Remove:</strong> The fading atmosphere effect. It distracts from the geometry and makes the structure less consistently visible.</p>
+
+<p><strong>Tighten:</strong> Make each split follow a predictable geometric rule so the changes are easier to understand and observe.</p>
+
+<p><strong>V2 Question:</strong> Can the geometry alone create enough visual interest without atmospheric effects?</p>
+
+<p><strong>Subtraction in Service of:</strong> Rule clarity. Removing the atmosphere will allow the geometric structure and its divisions to carry the visual meaning.</p>
+</div>
+
+<canvas id="art" width="800" height="600"></canvas>
+
+<button id="split">SPLIT AGAIN</button>
+<button id="reset">RESET</button>
+
+<p id="status">Level 0 — Original Seed</p>
+
+<div class="panel">
+<h2>System Rules</h2>
+<ul>
+<li>Every composition begins with one octagonal seed.</li>
+<li>Divisions follow straight geometric lines.</li>
+<li>Each interaction adds one nested geometric structure.</li>
+<li>The original boundary remains unchanged.</li>
+<li>The system uses no fading or motion.</li>
+</ul>
+
+<h2>Controls</h2>
+<p><strong>SPLIT AGAIN:</strong> Adds another geometric division to the composition.</p>
+<p><strong>RESET:</strong> Returns the system to its original octagonal seed.</p>
+</div>
+
+<div class="divider"></div>
+
+<div class="panel">
+<h2>V2 Reflection</h2>
+<p>
+Fracture v2 removes the fading atmosphere from the original system.
+The composition now relies entirely on its geometric structure.
+Each interaction adds another nested octagonal division while
+preserving the original boundary. Removing the fading effect
+makes the lines more consistent and easier to observe.
+The system feels more controlled because its behavior is
+predictable and its visual elements follow the same rule.
+This version explores whether geometric structure alone
+can create visual complexity.
+</p>
+
+<h2>End-of-Build Reflection</h2>
+
+<p><strong>What changed from v1?</strong> The fading atmosphere was removed, leaving the geometry and controlled divisions as the central visual elements.</p>
+
+<p><strong>What became clearer once you tightened the system?</strong> The relationship between the original octagon and each new internal division became more visible and predictable.</p>
+
+<p><strong>What did you remove and why did it improve meaning?</strong> I removed the atmosphere effect because it distracted from the structure. Without it, the geometry carries the artwork on its own.</p>
+
+<p><strong>What will I attempt in v3?</strong> I want to test whether the geometric divisions can become less symmetrical while still following a consistent rule.</p>
+</div>
+
+</main>
+
+<script>
+const canvas = document.getElementById("art");
+const ctx = canvas.getContext("2d");
+
+const gold = "#E6A23C";
+const background = "#171717";
+
+let level = 0;
+const maxLevel = 5;
+
+function octagon(cx, cy, radius, rotation = Math.PI / 8) {
+  const points = [];
+
+  for (let i = 0; i < 8; i++) {
+    const angle = Math.PI / 4 * i + rotation;
+
+    points.push({
+      x: cx + Math.cos(angle) * radius,
+      y: cy + Math.sin(angle) * radius
+    });
+  }
+
+  return points;
+}
+
+function connect(points) {
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i].x, points[i].y);
+  }
+
+  ctx.closePath();
+  ctx.stroke();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, 800, 600);
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, 800, 600);
+
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 1.5;
+
+  const cx = 400;
+  const cy = 300;
+  const radius = 230;
+
+  const outer = octagon(cx, cy, radius);
+
+  // Fixed outer boundary
+  connect(outer);
+
+  // Original internal structure
+  for (let i = 0; i < 8; i += 2) {
+    ctx.beginPath();
+    ctx.moveTo(outer[i].x, outer[i].y);
+    ctx.lineTo(outer[(i + 4) % 8].x, outer[(i + 4) % 8].y);
+    ctx.stroke();
+  }
+
+  // Controlled nested divisions
+  for (let ring = 1; ring <= level; ring++) {
+    const innerRadius = radius * (1 - ring * 0.15);
+    const inner = octagon(cx, cy, innerRadius);
+
+    connect(inner);
+
+    for (let i = 0; i < 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(outer[i].x, outer[i].y);
+      ctx.lineTo(inner[i].x, inner[i].y);
+      ctx.stroke();
+    }
+
+    for (let i = 0; i < 8; i += 2) {
+      ctx.beginPath();
+      ctx.moveTo(inner[i].x, inner[i].y);
+      ctx.lineTo(inner[(i + 4) % 8].x, inner[(i + 4) % 8].y);
+      ctx.stroke();
+    }
+  }
+}
+
+draw();
+
+document.getElementById("split").addEventListener("click", () => {
+  level = level < maxLevel ? level + 1 : 0;
+  draw();
+
+  document.getElementById("status").textContent =
+    level === 0
+      ? "Level 0 — Original Seed"
+      : "Level " + level + " — Division";
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  level = 0;
+  draw();
+  document.getElementById("status").textContent =
+    "Level 0 — Original Seed";
+});
+</script>
+
+</body>
+</html>
